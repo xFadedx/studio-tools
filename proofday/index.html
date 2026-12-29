@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#141316">
+<title>Proofday — Free contact sheets for portrait and headshot photographers</title>
+<meta name="description" content="Create a branded photography contact sheet with filenames. Reorder photos and print or save a PDF in your browser. No image uploads.">
+<style>
+@font-face{font-family:Reader;src:url(../assets/reader.woff2) format("woff2");font-weight:200 800;font-display:swap}
+@font-face{font-family:Reader;src:url(../assets/italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:DM;src:url(../assets/sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--black:#141316;--text:#f7f6f2;--dim:#b3aeb9;--line:#38353c;--lilac:#cdbbe8;--serif:Reader,Georgia,serif;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--black);color:var(--text);font:15px/1.45 DM,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{display:inline-flex;gap:9px;align-items:center;justify-content:center;border:0;background:none;padding:0;text-align:center}
+button,select{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.42}
+button:not(:disabled):hover{color:white}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e0cfff;outline-offset:4px}
+svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round;flex:none;vertical-align:middle}
+[hidden]{display:none!important}
+.wrap{width:min(1180px,90%);margin:auto}
+header,.row,.previewhead,.folio,.pagehead,footer,.offer,.dialogbar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{height:83px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;font:500 33px/1 var(--serif);letter-spacing:-1.35px}
+.brand span{padding-top:6px}
+.brand svg{width:31px;height:31px;fill:var(--lilac);stroke:none}
+.privacy{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--dim)}
+.privacy svg{width:15px;color:var(--lilac)}
+.headtools{display:flex;gap:28px;align-items:center}
+.btn{font-weight:650;font-size:14px;padding:0 19px;min-height:43px;border-radius:7px;white-space:nowrap;border:1px solid #55505d}
+.btn:not(:disabled):hover{background:#2e2b33}
+.primary{background:var(--lilac);color:#1c1623;border-color:transparent}
+.primary:not(:disabled):hover{color:#130f18;background:#e6d6fc}
+main{display:grid;grid-template-columns:minmax(275px,30%) minmax(0,1fr);gap:clamp(36px,6.3vw,90px);padding:40px 0 38px}
+p,h1,h2,figure{margin:0}
+h1,h2{font-family:var(--serif);font-weight:420;letter-spacing:-.05em}
+h1{font-size:clamp(50px,5vw,71px);line-height:.97;max-width:6.2em;margin:3px 0 14px}
+em{color:var(--lilac);font-weight:400}
+.sub{color:#bdb8c2;line-height:1.5;font-size:15px;max-width:355px}
+.drop{margin:25px 0 20px;background:#1e1b23;border:1px dashed #786f84;padding:18px 12px 15px;border-radius:9px;text-align:center}
+.drop .btn{min-width:163px}
+.dragover .drop{background:#342c40;border-color:#e3d4f3;outline:3px solid #e3d4f326}
+.help{font-size:12px;color:var(--dim);margin-top:10px}
+#notice{font-size:13px;color:#dfc5f9;margin:-8px 0 16px}
+.fields{display:grid;gap:13px}
+label{font-weight:500;font-size:13px;color:#dcd8e0;display:block}
+input,select{display:block;margin-top:6px;font-size:14px;font-weight:400;background:#201f23;color:#f9f7fa;border-radius:6px;width:100%;height:42px;padding:0 13px;border:1px solid #39373e}
+input::placeholder{color:#a7a2af}
+input:focus,select:focus{border-color:var(--lilac);outline-offset:1px}
+.fields .row label{flex:1;min-width:0}
+select{padding-right:5px}
+#clear{font-size:13px;color:var(--dim);margin-top:17px}
+#clear svg{width:15px}
+#clear:hover{color:var(--text)}
+.preview{min-width:0}
+.previewhead{margin:0 0 15px;min-height:26px;font-size:13px;color:var(--dim)}
+.previewhead strong{font-size:14px;color:#eeecf1;font-weight:550}
+#label{display:flex;align-items:center;gap:8px}
+#label:before{content:'';display:block;width:7px;height:7px;border-radius:50%;background:var(--lilac)}
+#pager{display:flex;align-items:center;gap:9px}
+#pager button{color:var(--lilac);padding:3px}
+#pager svg{width:17px}
+#sheet{container-type:inline-size;position:relative;background:#f4f1ed;color:#211e24;box-shadow:0 14px 28px #0003,0 0 0 1px #0001;border-radius:2px}
+.paper{padding:4cqw 4.8cqw 3.6cqw;overflow:hidden}
+.folio{border-bottom:1px solid #cfcac7;padding-bottom:1.75cqw;margin-bottom:2.7cqw}
+.folio strong,.folio span,.sheetfoot,.filename{font-size:clamp(10px,1.5cqw,13px);letter-spacing:.045em}
+.folio strong,.folio span,.sheetfoot{text-transform:uppercase;letter-spacing:.13em;font-size:clamp(9px,1.36cqw,12px)}
+.folio strong{font-weight:700;overflow-wrap:anywhere}
+.folio span{color:#58515b;white-space:nowrap}
+.pagehead{margin:0 0 2.6cqw;align-items:baseline}
+.pagehead h2{font:430 5.9cqw/1 var(--serif);letter-spacing:-.042em;overflow-wrap:anywhere;max-width:100%}
+.pagehead p{font-size:clamp(10px,1.7cqw,16px);color:#665d6b;text-align:right;max-width:34%;overflow-wrap:anywhere}
+.tiles{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:2.6cqw 1.9cqw}
+.frame{min-width:0;text-align:left;color:#28242d;display:block;width:100%}
+.frame:focus-visible{outline-color:#614785}
+.photo{display:block;position:relative;background:#e9e5e1;overflow:hidden;aspect-ratio:1.53}
+.photo img{width:100%;height:100%;display:block;object-fit:contain}
+button.frame:hover .photo:after,.frame:focus-visible .photo:after{content:"Preview  ↗";position:absolute;bottom:5px;right:5px;background:#18151cf2;color:white;font-size:11px;padding:6px 8px;border-radius:3px}
+.frame.over .photo{outline:3px solid #8863b6}
+.caption{display:flex;gap:1.3cqw;align-items:baseline;margin-top:1cqw}
+.filename{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#302b33;letter-spacing:.01em}
+.index{color:#716873;font:clamp(9px,1.4cqw,12px) ui-monospace,Consolas,monospace}
+.sheetfoot{display:flex;justify-content:space-between;align-items:center;color:#655c67;border-top:1px solid #d3cdca;margin-top:3.5cqw;padding-top:2cqw}
+#tips{display:flex;align-items:center;gap:8px;font-size:13px;min-height:20px;margin-top:16px;color:var(--dim)}
+#tips svg{width:16px;height:16px;color:var(--lilac)}
+#offer-link{display:inline-block;color:var(--lilac);font-size:14px;line-height:1.5;text-underline-offset:4px;margin:10px 0 0 24px}
+#offer-link:hover{color:white}
+.offer{border:1px solid #40374b;padding:26px 32px;gap:32px;background:linear-gradient(115deg,#27212f,#1d1b22);border-radius:12px}
+.offer h2{font-size:clamp(28px,3vw,40px);line-height:1.05;margin:4px 0 7px}
+.offer p{color:#cac3d1;font-size:14px;line-height:1.55}
+.offer .right{text-align:center;flex:none}
+.offer .btn{min-width:230px}
+#buy-note{font-size:12px;margin-top:8px;color:#bcb1c8}
+footer{color:#9993a1;font-size:12px;padding:24px 0 30px}
+dialog{border:1px solid #46404d;border-radius:12px;background:#1b191e;color:var(--text);padding:16px;width:min(910px,94vw);max-height:94dvh}
+dialog::backdrop{background:#0c0a0eed}
+dialog img{width:100%;height:min(63dvh,675px);object-fit:contain;background:#100e13;display:block;margin:12px auto 16px}
+.dialogbar button{min-height:37px;padding:0 8px;color:#e2dbe9;font-size:14px}
+#remove{color:#f2ada8}
+#zoomname{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.tools{display:flex;align-items:center;justify-content:center;gap:6px}
+#pages{display:none}
+@media(min-width:1050px) and (max-height:830px){
+header{height:72px}main{padding:27px 0;gap:6vw;grid-template-columns:31% minmax(0,1fr)}.wrap{width:min(1100px,90%)}h1{font-size:52px;max-width:none}.sub{font-size:14px}.fields{gap:10px}.drop{margin:17px 0;padding:12px}input,select{height:38px}.offer{padding:20px 28px}
+}
+@media(max-width:940px){
+.wrap{width:92%}main{gap:26px;padding:28px 0;grid-template-columns:255px minmax(0,1fr)}h1{font-size:45px}.drop{padding:13px 7px;margin:18px 0}.fields{gap:10px}.offer{gap:17px;padding:22px}.offer .btn{min-width:200px}.sub{font-size:14px}.fields input,.fields select{font-size:13px;padding:0 7px}
+}
+@media(max-width:760px){
+.wrap{width:min(92%,590px)}header{height:69px}.brand{font-size:27px;gap:6px}.brand svg{width:25px;height:25px}.headtools{gap:10px}.privacy{display:none}.btn{padding:0 14px;min-height:40px;font-size:13px}.btn svg{width:17px}
+main{display:flex;flex-direction:column;padding:27px 0;gap:25px}.editor{display:contents}.intro{order:0}.drop{order:1;margin:-7px 0 0}.preview{order:3}.fields{order:4;grid-template-columns:1fr 1fr;gap:12px}.fields .row{grid-column:1/-1}.fields label:nth-child(2){grid-column:1/-1;grid-row:1}#clear{order:5;margin:-8px 0 0;align-self:flex-start}#notice{order:2;margin:-12px 0 0}h1{max-width:none;font-size:clamp(38px,10vw,52px);margin:0 0 8px}.sub{max-width:450px}.previewhead{margin:0 0 9px}.previewhead strong,.previewhead,#tips{font-size:12px}.fields input,.fields select{height:44px;font-size:16px}.offer{display:block}.offer .right{text-align:left;margin-top:18px}.offer h2{font-size:32px}.folio strong,.folio span,.sheetfoot{letter-spacing:.06em;font-size:9px}.dialogbar:last-child{flex-wrap:wrap;gap:6px}.tools{gap:3px}.dialogbar button{font-size:13px}dialog img{height:53dvh}.tiles{gap:12px 7px}
+}
+@media(max-width:440px){.previewhead{gap:5px}.previewhead #label{gap:4px}.pagehead h2{font-size:6.9cqw}.caption{flex-direction:column;gap:0}.index{display:none}.filename{font-size:10px;max-width:100%}footer{align-items:start}.offer{padding:20px}.headtools .btn{font-size:12px;padding:0 10px}}
+@page{size:A4 landscape;margin:0}
+@media print{
+  :root{color-scheme:light}body{margin:0;background:#fff;color:#18171b;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body>*:not(#pages){display:none!important}#pages{display:block!important}
+  #pages .paper{box-sizing:border-box;width:297mm;height:209mm;padding:11mm 13mm;break-after:page;break-inside:avoid;position:relative;background:#fff;color:#18171b;overflow:hidden}
+  #pages .paper:last-child{break-after:auto}
+  .folio{padding:0 0 3mm;margin-bottom:4mm}.folio strong,.folio span,.sheetfoot{font-size:8pt;letter-spacing:.1em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pagehead{margin-bottom:5mm;height:11mm}.pagehead h2{font-size:22pt;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pagehead p{font-size:10pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tiles{gap:4mm}.photo{height:var(--image-height);aspect-ratio:auto;background:#f7f7f7}.caption{margin-top:1mm;flex-direction:row;gap:2mm}.filename,.index{font-size:8pt;display:block}.filename{min-width:0}
+  .sheetfoot{position:absolute;bottom:10mm;left:13mm;right:13mm;margin:0;padding:3mm 0 0}
+  #pages:empty:before{content:"Add your photographs in Proofday before printing."}
+}
+.cell{position:relative;min-width:0}
+.pick{position:absolute;display:block;right:5px;top:5px;background:#18151cdc;color:#fff;font:22px/26px DM,Arial,sans-serif;width:28px;height:28px;border-radius:50%;border:1px solid #fff8}
+.pick[aria-pressed=true],.pick:not(:disabled):hover{color:#221d2a;background:#dfc9fa}
+.pick:focus-visible{outline-color:#40314f}
+.picked{font-size:8pt}
+.estimate{font-size:13px;color:var(--lilac);font-weight:500;line-height:1.6}
+.sheetfoot span:last-child{white-space:nowrap}
+.sub{font-size:14px}.drop{margin:18px 0 16px;padding:13px 8px}.fields{gap:10px}
+@media(max-width:760px){.drop{margin:-8px 0 0}.fields .estimate{grid-column:1/-1}}
+@media(max-width:440px){.pick{font-size:18px;width:23px;height:23px;line-height:20px;right:3px;top:3px}}
+</style>
+<link rel="canonical" href="https://xfadedx.github.io/studio-tools/proofday/"><style>#vote{text-decoration:none;display:inline-flex}#buy-note{font-size:14px}</style></head>
+<body>
+<div class="wrap">
+<header>
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 0v15H0A15 15 0 0 1 15 0Zm17 15H17V0a15 15 0 0 1 15 15ZM17 32V17h15a15 15 0 0 1-15 15ZM0 17h15v15A15 15 0 0 1 0 17Z"/><circle cx="16" cy="16" r="6" fill="#141316"/></svg><span>Proofday</span></div>
+ <div class="headtools">
+  <div class="privacy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg>Photos stay on this device</div>
+  <button class="btn" type="button" id="print" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Print or save PDF</button>
+ </div>
+</header>
+<main>
+ <section class="editor" aria-label="Contact sheet settings">
+  <div class="intro"><h1>Contact <em>sheets.</em></h1><p class="sub">Proof your headshots and portraits, mark client picks and price extra retouches. Free to print.</p></div>
+  <div class="drop" id="drop">
+   <input hidden type="file" id="files" multiple accept="image/jpeg,image/png,image/webp,image/avif" aria-label="Select photographs">
+   <button class="btn primary" type="button" id="choose"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 17l5-5 4 4 3-3 4 4"/><circle cx="14.5" cy="9" r="1.5"/></svg><span id="choose-label">Choose photos</span></button>
+   <p class="help">or drop JPEG, PNG, WebP or AVIF files here</p>
+  </div>
+  <p id="notice" role="status" hidden></p>
+  <div class="fields">
+   <label>Studio name<input type="text" id="studio" maxlength="56" placeholder="Your studio" autocomplete="off"></label>
+   <label>Project title<input type="text" id="title" maxlength="68" placeholder="Untitled project" autocomplete="off"></label>
+   <label>Client name<input type="text" id="client" maxlength="54" placeholder="Optional" autocomplete="off"></label>
+   <div class="row">
+    <label>Layout<select id="layout"><option value="2">2 × 2</option><option value="3" selected>3 × 2</option><option value="4">4 × 3</option><option value="5">5 × 4</option></select></label>
+    <label>Order<select id="sort"><option value="manual">Custom</option><option value="name">Filename A–Z</option><option value="reverse">Filename Z–A</option></select></label>
+   </div>
+   <div class="row">
+    <label>Included picks<input type="number" min="0" max="120" step="1" value="3" id="included"></label>
+    <label>£ per extra retouch<input type="number" min="0" max="9999" step=".01" value="15" id="rate"></label>
+   </div>
+   <output class="estimate" id="estimate" aria-live="polite"></output>
+  </div>
+  <button type="button" id="clear" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg>Clear sheet</button>
+ </section>
+ <section class="preview" aria-label="Sheet preview">
+  <div class="previewhead">
+   <strong id="label">Example sheet</strong>
+   <div id="pager" hidden>
+    <button id="prev" type="button" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+    <span id="page-count"></span>
+    <button id="next" type="button" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+   </div>
+   <span id="format">A4 landscape</span>
+  </div>
+  <div id="sheet"></div>
+  <p id="tips"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.5"/></svg><span id="hint">Example illustrations only. Your photos stay in your browser.</span></p>
+  <a href="#buy" id="offer-link">What would help on your next shoot?</a>
+ </section>
+</main>
+<section class="offer" id="buy" aria-labelledby="proposal">
+ <div><h2 id="proposal">How do you collect <em>client picks?</em></h2><p>Would private selection links for a team headshot session help you collect retouch requests? Tell us what you would use. This page only processes photos on your device.</p></div>
+ <div class="right"><a class="btn primary" href="https://github.com/xFadedx/studio-tools/issues/4" id="vote">Give feedback on GitHub</a><p id="buy-note">Optional public feedback. Please leave out personal or client information.</p></div>
+</section>
+<footer><span>Proofday &nbsp; / &nbsp; Contact sheet maker</span><span>Save your PDF before closing this tab.</span></footer>
+</div>
+<dialog id="lightbox" aria-label="Photograph preview">
+ <div class="dialogbar"><span id="zoomname"></span><button type="button" id="close" aria-label="Close preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+ <img id="zoom" alt="">
+ <div class="dialogbar">
+  <div class="tools"><button type="button" id="back" aria-label="Previous image">← Previous</button><button type="button" id="forward" aria-label="Next image">Next →</button></div>
+  <div class="tools"><button type="button" id="earlier">Move earlier</button><button type="button" id="later">Move later</button><button type="button" id="remove">Remove</button></div>
+ </div>
+</dialog>
+<div id="pages" aria-hidden="true"></div>
+<script>
+'use strict';
+const byId = id => document.getElementById(id);
+const sheet = byId('sheet'), fileInput = byId('files'), layout = byId('layout'), order = byId('sort'), lightbox = byId('lightbox');
+const photos = [];
+let page = 0, selected = 0, dragIndex = -1, importing = false;
+const number = n => String(n).padStart(2,'0');
+
+const illustrations = [
+ ['#867bb0','#f7cdcb','#ffd998',310,74,'<path fill="#9b80ab" d="M0 162 70 99l24 11 53-42 68 54 37-20 148 46v120H0Z"/><path fill="#685a82" d="m0 115 64 22 39-13 120 34 80-22 97 30v100H0Z"/><path fill="#474157" d="M0 156Q84 141 178 184T400 152V270H0Z"/><path fill="#28283c" d="M0 188Q102 235 234 206T400 190V270H0Z"/>'],
+ ['#344e5c','#c5dbcc','#eee8cf',135,75,'<path fill="#7f9c98" d="M0 135 58 93 112 145 165 116 197 135 250 72 308 114 380 54 415 79V270H0Z"/><path fill="#456169" d="m0 120 98 58 76-8 91-48 51 34 84-43v150H0Z"/><path fill="#a9bdb6" d="M20 172h355L250 269H134Z"/><path fill="#253d47" d="M0 103 47 118 76 152 151 186 85 192 198 224 230 266H0ZM400 126 274 187 315 194 203 244 170 268H400Z"/><path stroke="#e1e5d8" stroke-width="2" d="m168 179 46 0m-22 12h39m-86 5h40m2 13h31"/>'],
+ ['#dc8964','#fbe6c2','#fff1cd',200,112,'<path fill="#d08b6c" d="M0 136Q85 125 176 153T400 131V270H0Z"/><path fill="#a94d40" d="M0 188Q64 184 146 167T400 180V270H0Z"/><path fill="#793738" d="M0 171Q38 154 125 188T400 195V270H0Z"/><path fill="#432739" d="M0 242Q48 243 160 231T400 183V270H0Z"/><path d="m101 74 9 3 9-5m8-9 6 2 5-3m-9 21 9 2 6-4" fill="none" stroke="#523638" stroke-width="2.5"/>'],
+ ['#7d8aaf','#e1d9cf','#fff2e3',296,48,'<path fill="#838195" d="m0 121 70-25 43 20 50-50 91 54 67-37 79 39v150H0Z"/><path fill="#4a526f" d="M0 156 80 81 111 64 153 25 192 45 261 113 296 90 406 177V270H0Z"/><path fill="#ebe6e0" d="M67 99 153 25 192 45 240 92 177 51 181 77 148 48 137 74 134 61Z"/><path fill="#333e5b" d="M0 161 46 125 83 87 169 148 200 128 252 159 400 87V270H0Z"/><path fill="#242c48" d="M0 122 196 196 265 157 400 196V270H0Z"/><path fill="#171e31" d="M0 186 130 206 400 146V270H0Z"/>'],
+ ['#937b91','#ffceae','#ffeac6',270,99,'<path fill="#827286" d="M0 161 52 155 114 116 188 144 226 127 263 145 400 122V270H0Z"/><path fill="#5f4c65" d="M0 164Q36 124 103 162T243 164 400 152V270H0Z"/><path fill="#353244" d="M0 219Q168 136 400 209V270H0Z"/><path fill="#191d2d" d="M97 207v-37q-16-2 0-97 17 77 5 96v38zm25-1v-46q-12 0 1-65 15 62 3 68v43zM0 193Q70 185 216 222T400 222V270H0Z"/>'],
+ ['#4c507e','#cec6dc','#efdfca',180,68,'<path fill="#9391af" d="M0 140 43 112 125 126 215 89 304 137 375 98 400 97V270H0Z"/><path fill="#54597a" d="M0 153 104 134 196 152 312 141 400 110V270H0Z"/><path fill="#8c8da6" d="M0 155H400V270H0Z"/><path fill="#4c4764" d="M0 151 77 142 170 167 133 183 0 178ZM400 126 293 167 353 166 400 178Z"/><path fill="#24283f" d="M0 156Q122 166 144 212L236 223 315 208 400 159V270H0Z"/><path fill="#171c2f" d="M0 219 149 235 400 196V270H0Z"/><path d="M202 192h56m-65-16h19m24 9h27m-92 18h37m20 6h3" stroke="#e8d8de" stroke-width="2"/>']
+];
+const examples=illustrations.map(([a,b,sun,x,y,paths],i)=>{
+ const code='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 262" width="400" height="262"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="'+a+'"/><stop offset=".63" stop-color="'+b+'"/></linearGradient><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".66" numOctaves="2" stitchTiles="stitch"/></filter></defs><rect width="400" height="262" fill="url(#sky)"/><circle cx="'+x+'" cy="'+y+'" r="'+[31,20,54,16,38,24][i]+'" fill="'+sun+'"/>'+paths+'<rect width="400" height="262" opacity=".13" filter="url(#n)"/></svg>';
+ return {name:'FIELD_'+number(17+i)+'.jpg',src:'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(code)};
+});
+const count=()=>({2:4,3:6,4:12,5:20})[layout.value];
+function element(tag,cls,text){
+ const el=document.createElement(tag);
+ if(cls)el.className=cls;
+ if(text!=null)el.textContent=text;
+ return el;
+}
+const isSample=()=>!photos.length;
+function values(){
+ const sample=isSample();
+ return {studio:byId('studio').value.trim()||(sample?'Orla Studio':'Contact sheet'),title:byId('title').value.trim()||(sample?'The quiet hours':'Untitled project'),client:byId('client').value.trim()||(sample?'For Ada James':'')};
+}
+function summary(){
+ const picked=photos.filter(p=>p.picked).length;
+ const allowance=Math.max(0,Math.floor(Number(byId('included').value)||0));
+ const price=Math.max(0,Math.round((Number(byId('rate').value)||0)*100));
+ const extra=Math.max(0,picked-allowance);
+ return {picked,allowance,extra,amount:new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',minimumFractionDigits:0,maximumFractionDigits:2}).format(extra*price/100)};
+}
+function summaryText(){
+ const {picked,allowance,extra,amount}=summary();
+ return picked+' selected · '+allowance+' included · '+extra+' extra ('+amount+')';
+}
+function updateSelection(){
+ byId('estimate').textContent=summaryText();
+ document.querySelectorAll('.pick').forEach(el=>{
+   const yes=photos[Number(el.dataset.pos)].picked;
+   el.setAttribute('aria-pressed',String(yes));el.textContent=yes?'✓':'+';
+ });
+ document.querySelectorAll('.sheetfoot .selected').forEach(el=>el.textContent=summaryText());
+}
+function makePaper(index,print=false){
+ const example=isSample();
+ const list=example?examples:photos;
+ const start=index*count();
+ const meta=values();
+ const paper=element('article','paper');
+ const folio=element('div','folio'), pagehead=element('div','pagehead'),tiles=element('div','tiles'), foot=element('div','sheetfoot');
+ folio.append(element('strong','',''+meta.studio),element('span','',example?'Illustration samples':'Contact sheet'));
+ pagehead.append(element('h2','',meta.title),element('p','',meta.client));
+ paper.append(folio,pagehead,tiles,foot);
+ tiles.style.setProperty('--cols',layout.value);
+ tiles.style.setProperty('--image-height',({2:63,3:55,4:40,5:28})[layout.value]+'mm');
+ list.slice(start,start+count()).forEach((item,offset)=>{
+  const n=start+offset, cell=element('div','cell');
+  const frame=element(print||example?'div':'button','frame');
+  const image=element('img');
+  image.src=item.src;image.alt=example?'Illustration '+(n+1):item.name;image.draggable=false;
+  const photo=element('span','photo'),caption=element('span','caption');
+  caption.append(element('span','index',number(n+1)),element('span','filename',item.name));
+  photo.append(image);frame.append(photo,caption);cell.append(frame);tiles.append(cell);
+  if(print&&item.picked)caption.prepend(element('strong','picked','✓'));
+  if(example||print)return;
+  const pick=element('button','pick',item.picked?'✓':'+');
+  pick.dataset.pos=String(n);pick.type='button';pick.setAttribute('aria-label','Select '+item.name);
+  pick.addEventListener('click',()=>{item.picked=!item.picked;updateSelection()});
+  cell.append(pick);
+  frame.type='button';frame.title=item.name;frame.draggable=true;frame.setAttribute('aria-label','Preview and arrange '+item.name);
+  frame.addEventListener('click',()=>{selected=n;showImage();lightbox.showModal()});
+  frame.addEventListener('dragstart',ev=>{dragIndex=n;ev.dataTransfer.effectAllowed='move';ev.dataTransfer.setData('text/plain',String(n))});
+  frame.addEventListener('dragover',ev=>{if(dragIndex>=0){ev.preventDefault();frame.classList.add('over')}});
+  frame.addEventListener('dragleave',()=>frame.classList.remove('over'));
+  frame.addEventListener('dragend',()=>{dragIndex=-1;frame.classList.remove('over')});
+  frame.addEventListener('drop',ev=>{if(dragIndex<0)return;ev.preventDefault();ev.stopPropagation();move(dragIndex,n);dragIndex=-1});
+ });
+ foot.append(element('span',example?'':'selected',example?'Personal work · Series 01':summaryText()),element('span','',number(index+1)+' / '+number(Math.ceil(list.length/count()))));
+ return paper;
+}
+function render(){
+ const size=photos.length||examples.length;
+ const pages=Math.ceil(size/count());
+ page=Math.min(Math.max(0,page),pages-1);
+ byId('pager').hidden=pages<2;
+ byId('format').hidden=pages>1;
+ byId('prev').disabled=!page;byId('next').disabled=page>=pages-1;
+ byId('page-count').textContent='Page '+(page+1)+' of '+pages;
+ byId('label').textContent=isSample()?'Example sheet':size+(size===1?' photograph':' photographs');
+ byId('choose-label').textContent=isSample()?'Choose photos':'Add photos';
+ byId('clear').hidden=isSample()&&!['studio','title','client'].some(k=>byId(k).value);
+ byId('print').disabled=isSample()||importing;
+ byId('hint').textContent=isSample()?'Example illustrations only. Your photos stay in your browser.':'Select with +. Open a photo to preview, reorder or remove it.';
+ sheet.replaceChildren(makePaper(page));
+ updateSelection();
+}
+function showImage(){
+ const item=photos[selected];
+ byId('zoom').src=item.src;byId('zoom').alt=item.name;
+ byId('zoomname').textContent=number(selected+1)+' / '+number(photos.length)+'   ·   '+item.name;
+ byId('back').disabled=byId('earlier').disabled=!selected;
+ byId('forward').disabled=byId('later').disabled=selected===photos.length-1;
+}
+function move(from,to){
+ if(from<0||to<0||to>=photos.length)return;
+ photos.splice(to,0,photos.splice(from,1)[0]);order.value='manual';selected=to;page=Math.floor(to/count());
+ render();if(lightbox.open)showImage();
+}
+function browse(d){
+ if(selected+d<0||selected+d>=photos.length)return;
+ selected+=d;page=Math.floor(selected/count());render();showImage();
+}
+function sort(){
+ const direction=order.value==='reverse'?-1:1;
+ if(order.value!=='manual')photos.sort((a,b)=>direction*a.name.localeCompare(b.name,'en',{numeric:true,sensitivity:'base'}));
+ page=0;render();
+}
+function notify(message){
+ byId('notice').hidden=!message;byId('notice').textContent=message;
+}
+async function preview(file){
+ if(!/^image\/(jpeg|png|webp|avif)$/i.test(file.type))throw Error('Format');
+ const original=await createImageBitmap(file,{imageOrientation:'from-image'});
+ try{
+   const scale=Math.min(1,1080/Math.max(original.width,original.height));
+   const canvas=document.createElement('canvas');
+   canvas.width=Math.max(1,Math.round(original.width*scale));canvas.height=Math.max(1,Math.round(original.height*scale));
+   const ctx=canvas.getContext('2d',{alpha:false});
+   ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+   ctx.imageSmoothingQuality='high';ctx.drawImage(original,0,0,canvas.width,canvas.height);
+   const src=canvas.toDataURL('image/jpeg',.88);canvas.width=canvas.height=1;
+   if(src==='data:,')throw Error('Decode');
+   return {name:file.name,src,picked:false};
+ }finally{original.close()}
+}
+async function addFiles(files){
+ if(importing||!files.length)return;
+ importing=true;
+ const batch=Array.from(files).slice(0,120-photos.length);
+ let skipped=0;
+ byId('choose').disabled=byId('clear').disabled=byId('print').disabled=true;
+ try{
+  for(let i=0;i<batch.length;i++){
+   notify('Preparing '+(i+1)+' of '+batch.length+'…');
+   try{photos.push(await preview(batch[i]))}catch{skipped++}
+  }
+  notify([skipped?skipped+' unreadable or unsupported file(s) skipped.':'',files.length>batch.length?'A sheet set holds up to 120 photos.':''].filter(Boolean).join(' '));
+ }finally{
+  fileInput.value='';importing=false;byId('choose').disabled=byId('clear').disabled=false;sort();
+ }
+}
+function preparePrint(){
+ const pages=byId('pages');pages.replaceChildren();
+ for(let i=0;i<Math.ceil(photos.length/count());i++)pages.append(makePaper(i,true));
+}
+byId('choose').onclick=()=>fileInput.click();
+fileInput.onchange=()=>addFiles(fileInput.files);
+byId('clear').onclick=()=>{
+ if(photos.length&&!window.confirm('Clear the sheet and its picks? Your original files will stay untouched.'))return;
+ photos.length=0;
+ for(const id of ['studio','client','title'])byId(id).value='';
+ byId('included').value='3';byId('rate').value='15';order.value='manual';layout.value='3';page=0;notify('');render();
+};
+byId('prev').onclick=()=>{page--;render()};
+byId('next').onclick=()=>{page++;render()};
+layout.onchange=()=>{page=0;render()};
+order.onchange=sort;
+for(const id of ['studio','client','title'])byId(id).oninput=render;
+for(const id of ['included','rate'])byId(id).oninput=updateSelection;
+byId('close').onclick=()=>lightbox.close();
+lightbox.addEventListener('close',()=>byId('zoom').removeAttribute('src'));
+byId('back').onclick=()=>browse(-1);byId('forward').onclick=()=>browse(1);
+lightbox.onkeydown=e=>{if(e.key==='ArrowLeft')browse(-1);if(e.key==='ArrowRight')browse(1)};
+byId('earlier').onclick=()=>move(selected,selected-1);
+byId('later').onclick=()=>move(selected,selected+1);
+byId('remove').onclick=()=>{photos.splice(selected,1);lightbox.close();render()};
+let depth=0;
+function hasFiles(e){return e.dataTransfer&&Array.from(e.dataTransfer.types).includes('Files')}
+document.addEventListener('dragenter',e=>{if(hasFiles(e)){depth++;document.body.classList.add('dragover')}});
+document.addEventListener('dragover',e=>{if(hasFiles(e))e.preventDefault()});
+document.addEventListener('dragleave',e=>{if(hasFiles(e)&&--depth<=0){depth=0;document.body.classList.remove('dragover')}});
+document.addEventListener('drop',e=>{
+ if(!hasFiles(e))return;
+ e.preventDefault();depth=0;document.body.classList.remove('dragover');
+ if(!lightbox.open)addFiles(e.dataTransfer.files);
+});
+window.addEventListener('beforeprint',preparePrint);
+window.addEventListener('afterprint',()=>byId('pages').replaceChildren());
+byId('print').onclick=async()=>{
+ if(isSample()||importing)return;
+ await Promise.allSettled(photos.map(photo=>{const image=new Image();image.src=photo.src;return image.decode()}));
+ window.print();
+};
+
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101113">
+<title>Spoolrate — Free 3D print pricing calculator</title>
+<meta name="description" content="Price a 3D print order, check printer capacity and estimate profit per machine hour. Include filament, labour, failed prints and platform fees. Print a customer quote for free.">
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--ink:#101113;--panel:#1b1c1f;--stroke:#35363a;--muted:#acafb4;--bright:#f4f4ef;--signal:#edff42;--mono:"SFMono-Regular",Consolas,"Liberation Mono",monospace}
+body{margin:0;background:var(--ink);color:var(--bright);font:15px/1.45 "Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+header{border-bottom:1px solid #2b2c30}
+.wrap{width:min(1160px,92%);margin-inline:auto}
+.bar,.row,.tools,.wordmark,.summary-head,.group h2,.reset,.print,.offer{display:flex;align-items:center}
+.bar,.row,.summary-head,.offer{justify-content:space-between}
+.bar{height:74px}
+.wordmark{gap:9px;font:bold 25px/1 Arial,sans-serif;letter-spacing:-1.25px}
+.tools{gap:24px}
+button,select,input{font:inherit;color:inherit;background:none;border:none;margin:0}
+button,select,summary{cursor:pointer}
+button{padding:0;font-weight:600}
+button,select{transition:background-color .15s,color .15s}
+:focus-visible{outline:2px solid var(--signal);outline-offset:4px}
+.tools button,.reset{color:var(--muted);font-size:13px;font-weight:500}
+.tools button:hover,.reset:hover{color:var(--signal)}
+.select{position:relative;display:inline-flex;align-items:center}
+.select select{appearance:none;padding:8px 29px 8px 13px;border-radius:7px;border:1px solid var(--stroke);font:600 13px/1.25 var(--mono)}
+.select:after{position:absolute;right:12px;top:calc(50% - 4px);content:"";height:5px;width:5px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg);pointer-events:none}
+option{background:var(--ink);color:white}
+.intro{position:relative;isolation:isolate;padding:41px 0 35px}
+.art{position:absolute;right:0;top:0;height:100%;width:min(41%,430px);z-index:-1}
+.label,.step,.tag{font:600 11px/1.35 var(--mono);text-transform:uppercase;letter-spacing:1.3px}
+.label,.step{color:var(--signal)}
+.label{display:flex;align-items:center;gap:10px}
+.label:before,.stripe{content:"";display:inline-block;width:27px;height:10px;background:repeating-linear-gradient(115deg,transparent 0 3px,currentColor 3px 6px)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1,h2,h3{font-family:Arial,sans-serif}
+h1{font-size:clamp(46px,5.2vw,72px);letter-spacing:-.066em;line-height:1.04;margin:11px 0 10px}
+h1 span{color:var(--signal)}
+.intro p{color:var(--muted);font-size:16px;max-width:63%}
+.bench{display:grid;grid-template-columns:minmax(0,1.64fr) minmax(334px,1fr);gap:22px;align-items:start}
+.panel,.offer{border:1px solid var(--stroke);border-radius:15px;background:var(--panel)}
+.group{padding:23px 28px 26px}
+.group+.group{border-top:1px solid var(--stroke)}
+.group h2{font-size:20px;letter-spacing:-.65px;line-height:1.2;gap:12px}
+.step{font-size:12px;letter-spacing:.4px}
+.reset{gap:6px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.wide{grid-column:span 2}
+.grid label,.field-label{display:block;color:#cdced1;font-size:13px;font-weight:500}
+.control{background:#111214;display:flex;align-items:center;border:1px solid #3c3d41;border-radius:8px;min-height:46px;padding:0 13px;gap:7px;margin-top:7px;min-width:0;color:#a3a5ac;font-size:13px;position:relative}
+.control:hover{border-color:#62646a}
+.control:focus-within{border-color:var(--signal);box-shadow:0 0 0 1px var(--signal)}
+.control:has([aria-invalid=true]){border-color:#ff9181}
+.control input{min-width:0;width:100%;outline:none;padding:0;height:42px;font-size:17px;color:var(--bright);font-weight:500;font-variant-numeric:tabular-nums;appearance:textfield;-moz-appearance:textfield}
+input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{appearance:none;margin:0}
+input::placeholder{color:#808287;font-weight:400}
+.control>[data-symbol]{font-size:16px}
+.control .select{margin-right:-9px}
+.control .select select{font:inherit;border:none;color:#dadbde;background:#242529;padding:5px 23px 5px 10px}
+.control .select:after{right:9px}
+.control .select select:focus-visible{outline-offset:1px}
+.quantity{padding:0 5px;gap:0}
+.quantity button{height:34px;min-width:33px;font:20px Arial,sans-serif;border-radius:5px;color:#dadbde}
+.quantity button:hover{background:#333439;color:var(--signal)}
+.quantity input{text-align:center}
+.time{gap:5px}
+.time input:nth-of-type(2){border-left:1px solid #38393b;margin-left:5px;padding-left:9px;height:22px}
+.time input:focus{color:var(--signal)}
+.tip{color:var(--muted);font-size:12px;margin-top:12px}
+.capacity{border-top:1px dashed #414246;margin-top:15px;padding-top:4px}
+.capacity .row{margin-top:8px}
+.capacity dd{font-size:14px}
+.capacity p{font-size:13px;color:var(--signal);margin-top:7px}
+.capacity p.short{color:#ffad87}
+#jump{display:none}
+.summary{position:sticky;top:18px;overflow:hidden}
+.price{background:var(--signal);color:#151612;padding:23px 28px}
+.summary-head{font:700 12px/1.2 var(--mono);letter-spacing:1.2px;text-transform:uppercase}
+.stripe{width:54px;height:13px}
+#total{font:700 clamp(54px,5.3vw,74px)/1.08 Arial,sans-serif;display:block;letter-spacing:-.075em;margin:14px 0 7px;overflow-wrap:anywhere}
+#total.compact{font-size:clamp(34px,3.6vw,49px)}
+.each{font-size:15px;font-weight:500;letter-spacing:-.15px}
+.receipt{padding:24px 28px}
+.receipt h2{font-size:18px;letter-spacing:-.5px}
+.meter{display:flex;gap:2px;height:9px;border-radius:3px;overflow:hidden;margin:17px 0 19px}
+.meter i,.dot{background:var(--tint)}
+.dot{width:8px;height:8px;display:inline-block;margin-right:11px;border-radius:2px}
+.receipt .row{gap:10px;margin-top:11px;color:#cbccd0;font-size:14px}
+dd{font-family:var(--mono);font-size:15px;color:var(--bright);text-align:right;overflow-wrap:anywhere}
+.receipt .profit{border-top:1px dashed #414246;margin-top:18px;padding-top:16px;font-weight:600;color:var(--bright)}
+.profit dd{color:var(--signal);font-size:19px}
+.print,#vote{display:flex;justify-content:center;align-items:center;gap:10px;border-radius:8px;padding:14px 16px;line-height:1.3;font-size:15px;font-weight:650}
+.print{width:100%;margin-top:21px;background:#f3f4ee;color:#151619}
+.print:hover,#vote:hover{background:var(--signal)}
+.print:disabled{cursor:default;opacity:.42}
+.receipt .tip{text-align:center;margin-top:10px}
+#error{background:#512b28;color:#ffd5ca;font-size:14px;padding:14px 22px}
+#error:empty{display:none}
+.offer{margin:24px 0 0;padding:27px 29px;gap:30px;background:linear-gradient(110deg,#1e2021,#17181a);position:relative}
+.offer h2{font-size:25px;letter-spacing:-.9px;margin:6px 0}
+.offer p,.fineprint{color:var(--muted);font-size:14px}
+.tag{color:var(--signal)}
+.decision{flex:none;text-align:center}
+#vote{color:#121313;background:var(--signal);width:100%}
+#vote:hover{background:#f6ff90}
+#vote:disabled{opacity:.7;cursor:default}
+#buy-note{font-size:12px;margin-top:9px}
+details{margin:26px 0;border-top:1px solid var(--stroke);border-bottom:1px solid var(--stroke);padding:19px 0}
+summary{font-weight:600;font-size:16px}
+summary::marker{color:var(--signal)}
+details p{font-size:14px;color:#b8babe;max-width:750px;padding:12px 0 0}
+details strong{color:var(--bright);font-weight:600}
+.fineprint{font-size:12px;margin:20px auto 32px}
+.paper{display:none}
+@media(max-width:990px){
+ .wrap{width:94%}.bench{gap:15px;grid-template-columns:minmax(0,1fr) 315px}.group,.price,.receipt{padding:20px}
+ .grid{gap:13px}.control{padding:0 9px}.quantity{padding:0 4px}.control .select{margin-right:-4px}.intro p{max-width:59%}
+ .grid label,.field-label{font-size:12px}.intro p{font-size:15px}.time input:nth-of-type(2){padding-left:6px;margin-left:2px}
+}
+@media(max-width:820px){
+ .wrap{width:min(680px,92%)}.bench{grid-template-columns:minmax(0,1fr)}.summary{position:relative;top:auto}.offer{display:block}.decision{margin-top:20px}
+ .intro{padding:31px 0}.bar{height:65px}.price,.receipt,.group{padding:23px}
+ #jump{display:flex;position:sticky;top:0;z-index:3;justify-content:space-between;align-items:center;gap:8px;font-size:13px;text-align:left;background:var(--signal);color:#151612;border-radius:9px;padding:12px 16px}
+ #jump strong{font-size:16px;overflow-wrap:anywhere}#jump span{flex:none}html{scroll-padding-top:65px}
+ .grid label,.field-label{font-size:13px}#total{font-size:64px}
+}
+@media(max-width:560px){
+ .wordmark{font-size:21px;gap:6px}.wordmark svg{width:27px}.tools{gap:14px}.tools button{font-size:12px}.select select{font-size:12px;padding-left:9px}
+ .intro{padding:28px 0 23px;overflow:hidden}.intro p{max-width:none;font-size:14px;max-width:370px}
+ .label{font-size:10px;letter-spacing:.7px;gap:6px}.label:before{width:18px}
+ h1{font-size:clamp(34px,8.8vw,48px);max-width:62%;margin:10px 0 13px;line-height:1.01}
+ .art{width:53%;height:auto;right:-6%;top:36px}
+ .group,.receipt,.price,.offer{padding:19px 16px}.group h2{font-size:18px;gap:8px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 12px;margin-top:15px}
+ .wide{grid-column:span 1}.span-mobile{grid-column:1/-1}
+ .time{padding:0 12px}.time input:nth-of-type(2){padding-left:14px;margin-left:10px}
+ .control input{font-size:16px}.tip{font-size:12px}.reset{font-size:12px}
+ .summary-head{font-size:11px}#total{font-size:58px}.offer{margin-top:16px}
+}
+@media(max-width:370px){
+ .group,.receipt,.price,.offer{padding:17px 12px}.grid label,.field-label{font-size:12px}
+ .grid{gap:13px 8px}.tools{gap:10px}.wordmark{font-size:19px}.label{font-size:9px}
+ .control{padding:0 7px}.quantity{padding:0 2px}.quantity button{min-width:27px}
+}
+@media print{
+ @page{margin:18mm}
+ :root{color-scheme:light}body{color:black;background:white}
+ header,main,footer{display:none}.paper{display:block}
+ .paper h1{font-size:34px;letter-spacing:-1.4px;max-width:none;margin:22px 0}
+ .paper .row{border-bottom:1px solid #bbb;padding:12px 0;gap:20px}
+ .paper .row strong{overflow-wrap:anywhere;text-align:right}
+ .paper .sum{font-size:22px;font-weight:700}
+ .paper p{margin:22px 0;color:#333}
+}
+</style>
+<link rel="canonical" href="https://xfadedx.github.io/studio-tools/spoolrate/"><style>#vote{text-decoration:none;display:inline-flex}#buy-note{font-size:14px}</style></head>
+<body>
+<header><div class="wrap bar">
+ <div class="wordmark"><svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true">
+ <path fill="#edff42" d="M2 8 18 1l14 6-6 3-8-3-9 4 20 8 3 3v5l-16 6L2 27l6-3 8 3 9-3-20-8-3-3zM2 18l9 4-5 2-4-2zm30-2-9-4 5-2 4 2z"/>
+ </svg>Spoolrate</div>
+ <div class="tools"><button id="guide" type="button">How it works</button>
+ <div class="select"><select id="currency" aria-label="Quote currency. Changing currency keeps the entered numbers."><option value="GBP">£ GBP</option><option value="USD">$ USD</option><option value="EUR">€ EUR</option></select></div></div>
+</div></header>
+<main class="wrap">
+<section class="intro">
+ <div class="label">Free 3D print calculator</div>
+ <h1>Price your print<span>.</span></h1>
+ <p>Check your batch time, profit per printer hour and price per part.</p>
+ <svg class="art" viewBox="0 0 430 210" fill="none" aria-hidden="true">
+  <defs>
+   <pattern id="grid" width="17" height="17" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#a5a8a9"/></pattern>
+   <radialGradient id="fade"><stop stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient>
+   <mask id="vellum"><ellipse cx="231" cy="106" rx="234" ry="129" fill="url(#fade)"/></mask>
+   <linearGradient id="rim" x2="0" y2="1"><stop stop-color="#aaaeb2"/><stop offset=".15" stop-color="#606469"/><stop offset=".55" stop-color="#292c32"/><stop offset=".82" stop-color="#161719"/><stop offset="1" stop-color="#50535a"/></linearGradient>
+   <linearGradient id="face" x2=".9" y2=".8"><stop stop-color="#696e75"/><stop offset=".45" stop-color="#303338"/><stop offset="1" stop-color="#17191c"/></linearGradient>
+   <linearGradient id="filament" x2="0" y2="1"><stop stop-color="#e2f427"/><stop offset=".15" stop-color="#faff97"/><stop offset=".36" stop-color="#efff49"/><stop offset=".65" stop-color="#cfdb1e"/><stop offset=".9" stop-color="#858c09"/><stop offset="1" stop-color="#414311"/></linearGradient>
+   <linearGradient id="shade"><stop stop-color="#080909" stop-opacity=".65"/><stop offset=".35" stop-color="#222400" stop-opacity="0"/><stop offset=".77" stop-color="#222400" stop-opacity="0"/><stop offset="1" stop-color="#191d08" stop-opacity=".7"/></linearGradient>
+   <g id="spoolEnd">
+    <path d="M-10-81H0V81h-10a49 81 0 0 1 0-162Z" fill="url(#rim)" stroke="#686d73" stroke-width=".7"/>
+    <ellipse rx="49" ry="81" fill="url(#face)" stroke="#898e94" stroke-width=".8"/>
+    <ellipse rx="46" ry="76" stroke="#15171b" stroke-width="1.5"/>
+    <ellipse rx="43" ry="72" stroke="#555b62" stroke-width=".7"/>
+   </g>
+   <path id="wrap" d="M0-67A42 67 0 0 0 0 67" stroke="#515409" stroke-width=".8" stroke-opacity=".73"/>
+   <g id="ten"><use href="#wrap"/><use href="#wrap" x="2.6"/><use href="#wrap" x="5.2"/><use href="#wrap" x="7.8"/><use href="#wrap" x="10.4"/><use href="#wrap" x="13"/><use href="#wrap" x="15.6"/><use href="#wrap" x="18.2"/><use href="#wrap" x="20.8"/><use href="#wrap" x="23.4"/></g>
+   <clipPath id="wire"><path d="M196-67h114V67H196a42 67 0 0 1 0-134Z"/></clipPath>
+   <g id="slot"><path d="M-21-47Q0-71 21-47L11-28Q0-40-11-28Z" fill="#0d0e11" stroke="#767b81" stroke-width=".7"/><path d="M-17-48Q0-64 17-48" stroke="#cccc6a" stroke-width="1" opacity=".4"/></g>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h430v210H0z" mask="url(#vellum)" opacity=".69"/>
+  <g stroke="#6f7479" stroke-width=".85"><path d="M110 37h12m-6-6v12m252 130h12m-6-6v12M59 124h12m-6-6v12m306-79h12m-6-6v12"/><path d="m117 37 255 136M65 124l312-73" stroke-dasharray="2 5" opacity=".5"/></g>
+  <path d="M212 136C159 120 175 189 112 173S79 123 28 160" stroke="#e7fa39" stroke-width="2.5" stroke-linecap="round"/>
+  <g transform="translate(0 104) rotate(14 237 0)">
+   <use href="#spoolEnd" x="176"/>
+   <g clip-path="url(#wire)">
+    <path d="M139-67h171V67H139z" fill="url(#filament)"/>
+    <use href="#ten" x="196"/><use href="#ten" x="222"/><use href="#ten" x="248"/><use href="#ten" x="274"/><use href="#ten" x="300"/><use href="#ten" x="326"/>
+    <path d="M148-67h136V67H148z" fill="url(#shade)"/>
+   </g>
+   <g transform="translate(291)">
+    <use href="#spoolEnd"/>
+    <use href="#slot"/><use href="#slot" transform="scale(1 -1)"/>
+    <g fill="#0e1012" stroke="#54575b" stroke-width=".8"><path d="M-31-31Q-43 0-31 31L-20 17Q-26 0-20-17Z"/><path d="M31-31Q43 0 31 31L20 17Q26 0 20-17Z"/></g>
+    <ellipse ry="29" rx="17.5" fill="url(#rim)" stroke="#94989d"/>
+    <ellipse ry="24" rx="14.5" fill="#0c0d0e" stroke="#16171a" stroke-width="2"/>
+    <path d="M6-21Q-14-7 0 24A14 24 0 0 0 6-21Z" fill="#25272b"/>
+    <path d="M-34-42  -28-35M-31-47l6 7M-28-52l6 7" stroke="#efff42" stroke-width="2"/>
+   </g>
+  </g>
+ </svg>
+</section>
+<div class="bench">
+ <button id="jump" type="button"><strong id="mini"></strong><span id="jump-action">Breakdown ↓</span></button>
+ <form class="panel" id="calculator" autocomplete="off" novalidate>
+  <section class="group">
+   <div class="row"><h2><span class="step">01</span>Print job</h2>
+    <button class="reset" type="button" id="example"><svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 2v5h5M2 7a6 6 0 1 1 1 5"/></svg>Reset example</button>
+   </div>
+   <div class="grid">
+    <label class="wide">Part name<span class="control"><input type="text" id="part" maxlength="70" value="Cable guide" placeholder="3D printed part"></span></label>
+    <div><label for="qty">Quantity</label><div class="control quantity"><button type="button" id="less" aria-label="Remove one part">−</button><input id="qty" type="number" min="1" max="10000" step="1" value="6"><button type="button" id="more" aria-label="Add one part">+</button></div></div>
+    <div><label for="mass">Filament per part</label><div class="control"><input id="mass" type="number" min="0.000001" max="100000" step="any" value="48"><div class="select"><select id="unit" aria-label="Filament weight units"><option value="g">g</option><option value="oz">oz</option></select></div></div></div>
+    <label>Filament price<span class="control"><span data-symbol>£</span><input id="spool" type="number" min="0" max="100000" step="any" value="22"><span id="per">/kg</span></span></label>
+    <div class="span-mobile"><span class="field-label">Print time per part</span><div class="control time"><input type="number" id="hours" aria-label="Hours per part" value="2" min="0" max="999" step="1"><span>h</span><input type="number" id="minutes" aria-label="Minutes per part" min="0" max="59" step="1" value="15"><span>min</span></div></div>
+   </div>
+  </section>
+  <section class="group">
+   <h2><span class="step">02</span>Shop costs</h2>
+   <div class="grid">
+    <label>Machine rate<span class="control"><span data-symbol>£</span><input id="machine" type="number" min="0" max="10000" step=".01" value="1.20"><span>/h</span></span></label>
+    <label>Setup per order<span class="control"><input id="setup" type="number" min="0" max="100000" step="1" value="20"><span>min</span></span></label>
+    <label>Finishing per part<span class="control"><input id="finish" type="number" min="0" max="100000" step="1" value="5"><span>min</span></span></label>
+    <label>Labour rate<span class="control"><span data-symbol>£</span><input id="labour" type="number" min="0" max="10000" step=".01" value="18"><span>/h</span></span></label>
+    <label>Failure rate<span class="control"><input id="failure" type="number" min="0" max="99.99" step=".01" value="5"><span>%</span></span></label>
+    <label>Platform fee<span class="control"><input id="fee" type="number" min="0" max="99.99" step=".01" value="10"><span>%</span></span></label>
+   </div>
+   <p class="tip">Include electricity, wear and maintenance in the machine rate.</p>
+  </section>
+  <section class="group">
+   <h2><span class="step">03</span>Margin &amp; capacity</h2>
+   <div class="grid">
+    <label>Target margin<span class="control"><input id="margin" type="number" min="0" max="99.99" step=".01" value="30"><span>%</span></span></label>
+    <label>Printer hours / day<span class="control"><input id="daily" type="number" min="0.01" max="24" step=".01" value="8"><span>h</span></span></label>
+    <label class="span-mobile">Days available<span class="control"><input id="days" type="number" min="1" max="3650" step="1" value="2"><span>days</span></span></label>
+   </div>
+   <p class="tip">Use the hours one printer is free each day, after existing jobs.</p>
+  </section>
+ </form>
+ <aside class="panel summary" aria-label="Order estimate">
+  <div class="price" aria-live="polite" aria-atomic="true">
+   <div class="summary-head">Suggested price<span class="stripe"></span></div>
+   <output id="total" form="calculator"></output>
+   <div class="each" id="each"></div>
+  </div>
+  <p role="alert" id="error"></p>
+  <div class="receipt">
+   <h2>Order breakdown</h2>
+   <div class="meter" id="meter" aria-hidden="true"></div>
+   <dl id="costs"></dl>
+   <div class="capacity" id="capacity" aria-live="polite">
+    <dl>
+     <div class="row"><dt>Profit / printer hour</dt><dd id="hourly"></dd></div>
+     <div class="row"><dt>Est. printer time</dt><dd id="runtime"></dd></div>
+    </dl>
+    <p id="fit"></p>
+   </div>
+   <button id="print" class="print" type="button">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.8" aria-hidden="true"><path d="M6 9V3h12v6m0 9h4V9H2v9h4"/><path d="M6 14h12v8H6zM17 12h2"/></svg>
+    Print customer quote
+   </button>
+   <p class="tip">Your costs and profit stay off the printout.</p>
+  </div>
+ </aside>
+</div>
+<section class="offer" id="buy">
+ <div><div class="tag">Spoolrate · Suggest a feature</div><h2>Can you finish that batch by Friday?</h2>
+ <p>We’re considering a dashboard with saved printer profiles and quotes. Compare batches by profit per machine hour and see which orders fit before each deadline.</p></div>
+ <div class="decision"><a class="" href="https://github.com/xFadedx/studio-tools/issues/3" id="vote">Give feedback on GitHub</a>
+ <p id="buy-note">Optional public feedback. Please leave out personal or client information.</p></div>
+</section>
+<details id="method">
+ <summary>How the price is calculated</summary>
+ <p><strong>Filament and machine time.</strong> Include supports and waste in each part’s weight. We multiply weight by material price and printer hours by machine rate, then scale both by quantity. For a full build plate, divide the slicer totals by the number of parts first.</p>
+ <p><strong>Failed prints.</strong> We assume each failed attempt consumes the full material and printer time. The reprint allowance equals those two costs multiplied by the failure rate divided by the success rate. At a 20% failure rate, budget for 25% extra machine time and filament.</p>
+ <p><strong>Labour.</strong> We charge setup once and finishing for each good part. Both use the hourly labour rate. Add any extra hands-on work to these minutes.</p>
+ <p><strong>Price.</strong> Divide the order costs by the share left after platform fees and target margin. Each cost is rounded to the nearest penny or cent. We round the price per part up so the order meets the target after fees. Tax, shipping and fixed payment charges are excluded.</p>
+ <p><strong>Capacity.</strong> We divide printer hours including expected reprints by available hours per day and round up to full days. Profit per hour uses the same expected run time. This is an estimate for one printer with flexible hours. Check uninterrupted run times, turnaround between prints, labour and delivery separately.</p>
+ <p><strong>Units.</strong> Switching weight units converts both the part weight and filament price. Changing currency only changes the label. Enter your own costs in the selected currency.</p>
+</details>
+</main>
+<footer class="wrap fineprint">Spoolrate · Your calculator inputs stay in this tab.</footer>
+<article class="paper">
+ <div class="row"><b>3D PRINTING</b><time id="day"></time></div>
+ <h1>Order quote</h1>
+ <p id="invalid-print"></p>
+ <div id="quote">
+  <div class="row"><span>Part</span><strong id="quote-name"></strong></div>
+  <div class="row"><span>Quantity</span><strong id="quote-qty"></strong></div>
+  <div class="row"><span>Unit price</span><strong id="quote-unit"></strong></div>
+  <div class="row sum"><span>Order total</span><strong id="quote-total"></strong></div>
+  <p>Estimated production price. Tax and delivery are excluded.</p>
+ </div>
+</article>
+<script>
+(() => {
+ 'use strict';
+ const $ = id => document.getElementById(id);
+ const form = $('calculator');
+ function updateJump(){
+   const below = form.getBoundingClientRect().bottom < 80;
+   $('jump-action').textContent = $('error').textContent ? 'Fix input ↑' : below ? 'Edit inputs ↑' : 'Breakdown ↓';
+ }
+ new IntersectionObserver(updateJump,{rootMargin:'-80px 0px 0px'}).observe(form);
+ const numbers = Array.from(form.querySelectorAll('input[type=number]'));
+ const labels = ['Filament','Machine time','Setup & finishing','Reprint allowance','Platform fees','Estimated profit'];
+ const colours = ['#c0c2ca','#8fc4e9','#ad9dd7','#f6af74','#797d85','#edff42'];
+ const rows = labels.map((text,i) => {
+   const row = document.createElement('div');
+   row.className = 'row' + (i === 5 ? ' profit' : '');
+   const dot = document.createElement('span'), term = document.createElement('dt');
+   dot.className = 'dot';
+   term.append(dot,text);
+   const amount = document.createElement('dd'), segment = document.createElement('i');
+   row.append(term,amount);
+   row.style.setProperty('--tint',colours[i]);
+   segment.style.setProperty('--tint',colours[i]);
+   $('costs').append(row);
+   $('meter').append(segment);
+   return {amount,segment};
+ });
+ function invalid(message, ...keys){
+   for(const key of keys) $(key).setAttribute('aria-invalid','true');
+   $('error').textContent = message;
+   $('print').disabled = true;
+   $('total').textContent = '—';
+   $('each').textContent = 'Check the highlighted inputs';
+   $('capacity').hidden = true;
+   $('mini').textContent = message;
+   updateJump();
+   $('invalid-print').textContent = 'Complete the print job before generating a quote.';
+   $('quote').hidden = true;
+   for (const row of rows) {row.amount.textContent = '—';row.segment.hidden = true;}
+ }
+ function update(){
+   const currency = $('currency').value;
+   const fmt = new Intl.NumberFormat('en-GB',{style:'currency',currency,currencyDisplay:'narrowSymbol'});
+   const money = cents => fmt.format(cents/100);
+   document.querySelectorAll('[data-symbol]').forEach(e => {e.textContent = {GBP:'£',USD:'$',EUR:'€'}[currency];});
+   for (const input of numbers) input.removeAttribute('aria-invalid');
+   for (const input of numbers) {
+     if (!Number.isFinite(input.valueAsNumber) || !input.validity.valid) {
+       const label = input.getAttribute('aria-label') || input.labels[0].firstChild.textContent;
+       const precision = input.step === '1' ? ' Use whole numbers.' : input.step === '.01' ? ' Use up to two decimal places.' : '';
+       return invalid(label + ' must be between ' + input.min + ' and ' + input.max + '.' + precision, input.id);
+     }
+   }
+   const v = Object.fromEntries(numbers.map(input => [input.id,input.valueAsNumber]));
+   const duration = v.hours * 60 + v.minutes;
+   if (!duration) return invalid('Enter at least one minute of print time.','hours','minutes');
+   const bp = n => Math.round(n*100);
+   const fee = bp(v.fee), margin = bp(v.margin), failure = bp(v.failure);
+   if (fee + margin >= 10000) return invalid('Platform fee and target margin must add up to less than 100%.','fee','margin');
+   // Cost categories are stored in minor units. A failed attempt incurs
+   // another print, including its own chance of failure.
+   const material = v.mass * v.spool * v.qty / ($('unit').value === 'g' ? 1000 : 16);
+   const machine = duration / 60 * v.machine * v.qty;
+   const labour = (v.setup + v.finish * v.qty) / 60 * v.labour;
+   const repeats = (material + machine) * failure / (10000 - failure);
+   const costs = [material,machine,labour,repeats].map(n => Math.round(n*100 + 1e-8));
+   const cost = costs.reduce((sum,value) => sum + value,0);
+   if (!cost) return invalid('Include at least one penny or cent in production costs.','spool','machine','labour');
+   const shares = 10000 - fee - margin;
+   let unit = Math.ceil(cost * 10000 / (shares * v.qty));
+   let total = unit * v.qty;
+   if (total > 99999999999) return invalid('This estimate exceeds the quote limit. Check the quantity and rates.','qty','spool','machine','labour');
+   let charge = Math.round(total * fee / 10000);
+   // Rounding a fee up can leave the seller short of the requested margin.
+   while ((total - charge - cost) * 10000 < total * margin) {
+     total = ++unit * v.qty;
+     charge = Math.round(total * fee / 10000);
+   }
+   costs.push(charge,total-charge-cost);
+   costs.forEach((value,i) => {
+     const {amount,segment} = rows[i];
+     amount.textContent = money(value);
+     segment.hidden = !value;
+     segment.style.flex = String(value);
+   });
+   $('error').textContent = '';
+   $('print').disabled = false;
+   $('total').textContent = money(total);
+   $('total').classList.toggle('compact',money(total).length > 8);
+   $('each').textContent = money(unit) + ' each × ' + v.qty + (v.qty === 1 ? ' part' : ' parts');
+   const hours = duration * v.qty * 10000 / (60 * (10000 - failure));
+   const days = Math.ceil(hours / v.daily - 1e-9);
+   const daysLabel = days.toLocaleString('en-GB') + (days === 1 ? ' day' : ' days');
+   const minutes = Math.ceil(hours * 60 - 1e-8);
+   const short = days > v.days;
+   $('capacity').hidden = false;
+   $('hourly').textContent = money(Math.round(costs[5] / hours));
+   $('runtime').textContent = Math.floor(minutes/60).toLocaleString('en-GB') + 'h ' + minutes%60 + 'm';
+   const spare = Math.abs(hours - v.daily * v.days);
+   $('fit').textContent = daysLabel + ' needed · ' + (short ? 'Over capacity by ' : 'Spare capacity ') +
+     (spare > 1e-8 && spare < .05 ? '<0.1' : spare.toFixed(1)) + ' h';
+   $('fit').classList.toggle('short',short);
+   $('mini').textContent = money(total) + ' · ' + daysLabel;
+   updateJump();
+   $('invalid-print').textContent = '';
+   $('quote').hidden = false;
+   $('day').textContent = new Date().toLocaleDateString('en-GB',{dateStyle:'long'});
+   $('quote-name').textContent = $('part').value.trim() || '3D printed part';
+   $('quote-qty').textContent = v.qty;
+   $('quote-unit').textContent = money(unit);
+   $('quote-total').textContent = money(total) + ' ' + currency;
+ }
+ // Keep the original values until edited, avoiding drift on round trips.
+ let base = null;
+ function convert(){
+   const grams = $('unit').value === 'g';
+   if (!base) base = {unit:grams?'oz':'g',mass:$('mass').value,spool:$('spool').value};
+   function set(key,factor){
+     const raw = base[key];
+     $(key).value = !raw || base.unit === $('unit').value ? raw : Number((Number(raw)*factor).toPrecision(11));
+   }
+   set('mass',grams ? 28.349523125 : 1/28.349523125);
+   set('spool',grams ? 1/.45359237 : .45359237);
+   $('per').textContent = grams ? '/kg' : '/lb';
+ }
+ form.addEventListener('input', e => {
+   if (e.target.id === 'unit') convert();
+   if (['mass','spool'].includes(e.target.id)) base = null;
+   update();
+ });
+ $('currency').addEventListener('change',update);
+ for (const [key,n] of [['less',-1],['more',1]]) $(key).addEventListener('click', () => {
+   $('qty').value = Math.max(1,Math.min(10000, Math.trunc(Number($('qty').value)) + n));
+   update();
+ });
+ $('example').addEventListener('click', () => {
+   form.reset(); base = null; $('per').textContent = '/kg'; update();
+ });
+ $('guide').addEventListener('click', () => {
+   $('method').open = true;
+   $('method').querySelector('summary').focus();
+   $('method').scrollIntoView({block:'start'});
+ });
+ $('jump').addEventListener('click', () => {
+   const error = form.querySelector('[aria-invalid=true]');
+   if (error) error.focus();
+   else if (form.getBoundingClientRect().bottom < 80) form.scrollIntoView({block:'start'});
+   else document.querySelector('.summary').scrollIntoView({block:'start'});
+ });
+ $('print').addEventListener('click', () => {update();if (!$('print').disabled) window.print();});
+ window.addEventListener('beforeprint',update);
+ form.addEventListener('submit',event => event.preventDefault());
+ update();
+})();
+</script>
+</body>
+</html>

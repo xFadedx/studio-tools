@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fbf5e9">
+<title>Free market stall profit calculator &amp; printable sales tally | Stallbook</title>
+<meta name="description" content="Calculate craft fair profit, hourly earnings and break-even sales in pounds. Include stock, stall hire, travel and card fees. Print a free market day tally sheet.">
+<meta property="og:title" content="Was that market worth it? · Stallbook">
+<meta property="og:description" content="A free UK market stall profit calculator and printable sales sheet for makers.">
+<style>
+@font-face{font-family:Ledger;src:url(../assets/reader.woff2) format('woff2');font-weight:200 800;font-display:swap}
+@font-face{font-family:Ledger;src:url(../assets/italic.woff2) format('woff2');font-style:italic;font-weight:200 800;font-display:swap}
+@font-face{font-family:Market;src:url(../assets/sans.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{--paper:#fbf5e9;--wine:#54172d;--plum:#421e2a;--muted:#73585b;--terra:#a8442f;--peach:#ffd8b5;--line:#dec8b4;--sheet:#fffdf6;--serif:Ledger,Georgia,serif}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--plum);font:16px/1.5 Market,"Segoe UI",sans-serif}
+h1,h2,h3,p{margin:0}h1,h2,h3,.wordmark,.amount{font-family:var(--serif);color:var(--wine);font-weight:500;line-height:1.05;letter-spacing:-.045em}
+button,a{touch-action:manipulation}button,input{font:inherit;color:inherit}button,a{cursor:pointer}button{border:0;background:transparent;padding:0}a{color:inherit;text-underline-offset:4px}button:hover,a:hover{color:var(--terra)}
+:focus-visible{outline:3px solid #39796b;outline-offset:4px}.page{width:min(1120px,90%);margin:auto}header,nav,.wordmark,.section-head,.controls,.pair,.line,.row,.inline,.legend,footer,.topResult{display:flex;align-items:center;gap:14px}
+header,footer,.section-head,.line,.row,.topResult{justify-content:space-between}
+header{padding:24px 0 20px;border-bottom:1px solid var(--line)}.wordmark{font-size:35px;font-weight:660;gap:9px;line-height:1}.wordmark span{padding-top:7px;letter-spacing:-.06em}
+nav{gap:30px;font-weight:600;font-size:14px}nav a{text-decoration:none}.print,.cta{border-radius:7px;background:var(--wine);color:white;font-weight:600;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 20px}
+.print:hover,.cta:hover{background:#7d2a43;color:white}.ico{width:18px;height:18px;flex:none}
+.hero{display:grid;grid-template-columns:54% 46%;align-items:center;padding:38px 0 36px;position:relative}
+.hero h1{font-size:clamp(58px,6.4vw,92px);letter-spacing:-.062em;line-height:.96;margin:25px 0 17px}
+h1 em{color:var(--terra);font-weight:420}.hero p{max-width:465px;font-size:18px;color:#684650;line-height:1.55}
+.kicker,.num,.over,.smallcaps{font-size:11.5px;text-transform:uppercase;font-weight:750;letter-spacing:.135em;color:var(--terra)}
+.kicker{display:flex;align-items:center;gap:11px}.kicker:before,.kicker:after{content:"";height:1px;width:25px;background:var(--terra)}
+.art{width:100%;display:block}
+#calculator,#buy,#method{scroll-margin-top:16px}.layout{display:grid;grid-template-columns:1.28fr 1fr;align-items:start;gap:28px}
+.sheet{border:1px solid var(--line);border-radius:8px;background:var(--sheet);box-shadow:0 4px 0 #f0e4d6;padding:30px 34px 25px}
+h2{font-size:clamp(32px,3.2vw,44px)}.section-head{margin-bottom:5px}
+.controls{gap:15px}.small{font-size:13px;font-weight:630;text-decoration:underline;text-underline-offset:4px}.hint{color:var(--muted);font-size:13px}
+.fieldname{display:block;margin-top:23px;font-size:14px;font-weight:580}
+input{font-size:16px;font-weight:540;padding:9px 12px;background:transparent;width:100%;min-width:0;outline:none;border:0;font-variant-numeric:tabular-nums}
+input:focus-visible{outline:none}.fieldname input,.entry{border:1px solid #d7c5b7;background:white;border-radius:5px}
+.fieldname input{display:block;margin-top:6px}.fieldname input:focus,.entry:focus-within{outline:2px solid var(--terra);outline-offset:1px}
+fieldset{padding:0;margin:27px 0 0;border:0;border-top:1px solid var(--line);min-width:0}
+legend{padding:0 14px 0 0;font-size:15px;color:var(--wine);font-weight:730}.num{margin-right:7px}
+.row{margin-top:12px;gap:8px;font-size:15px}.row label{flex:1}.row small{display:block;font-size:12px;color:var(--muted);line-height:1.4;margin-top:2px}
+.entry{display:flex;align-items:center;flex:0 0 132px;max-width:44%;color:var(--muted);padding:0 10px;font-size:14px}
+.entry input{padding:7px 3px;text-align:right;color:var(--plum)}.entry .unit{margin-left:6px}.entry:has([aria-invalid=true]){border-color:#bb2e20;background:#fff1eb}
+.formnote{border-top:1px solid var(--line);margin-top:22px;padding-top:17px;line-height:1.5}
+.ticket{position:sticky;top:16px;border-radius:8px 8px 0 0;background:#ffdbba;box-shadow:0 5px 0 #e8cbb077;color:var(--plum);padding:30px 32px 22px;position:sticky}
+.ticket:after{position:absolute;content:"";top:100%;left:0;width:100%;height:11px;background:linear-gradient(135deg,#ffdbba 7px,transparent 0) 0 0/20px 11px,linear-gradient(-135deg,#ffdbba 7px,transparent 0) 0 0/20px 11px}
+.topResult{font-size:13px;padding-bottom:13px;border-bottom:1px dashed #ad7963;min-width:0}
+.topResult strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600;max-width:60%}.smallcaps{color:#77342b;font-size:10px;flex-shrink:0}
+.ticket h2{font:600 16px Market,sans-serif;margin:22px 0 9px;letter-spacing:0}
+.amount{font-size:clamp(44px,5.7vw,78px);line-height:1;letter-spacing:-.058em;overflow-wrap:anywhere;font-variant-numeric:lining-nums}
+.amount.long{font-size:clamp(27px,3.2vw,43px)}.metrics{display:grid;grid-template-columns:1fr 1fr;margin:20px 0 19px;border-block:1px dashed #ad7963;padding:16px 0}
+.metrics div:nth-child(2){border-left:1px solid #ca937a;padding-left:18px}.metrics small{font-size:13px;display:block}.metrics b{font-weight:540;font-family:var(--serif);letter-spacing:-.045em;font-size:clamp(26px,2.65vw,35px);overflow-wrap:anywhere}
+.line{font-size:14px;margin:7px 0}.line b{font-variant-numeric:tabular-nums;font-weight:620;text-align:right;overflow-wrap:anywhere}
+.question{margin:21px 0 19px;border-radius:6px;background:#fff3dd;padding:19px 21px}
+.question h3{font-size:25px;letter-spacing:-.03em;margin-bottom:8px}.question p{font-size:14px;line-height:1.45}
+.ticket .print{width:100%}.ticket .hint{text-align:center;margin-top:12px;color:#6a3c34;font-size:12px}
+#method{margin:40px 0 44px;border-block:1px solid var(--line);padding:19px 0}
+summary{font-weight:630;font-size:16px;cursor:pointer}details p{max-width:900px;font-size:15px;margin:12px 0 4px;color:#684650}
+.bundle{display:grid;grid-template-columns:35% 1fr;gap:40px;align-items:center;background:var(--wine);padding:35px 5%;border-radius:8px;color:var(--sheet)}
+.bundle>svg{width:100%;display:block}.bundle h2{color:var(--sheet);margin:10px 0 13px}.bundle .over{color:#ffd2af}.bundle .body{max-width:540px;line-height:1.55}
+.cta{margin-top:20px;background:var(--peach);color:var(--wine)}.cta:hover{background:#ffeece;color:var(--wine)}
+#buy-note{font-size:13px;margin-top:10px;color:#ffe1cf}footer{font-size:13px;margin:35px 0 25px;color:var(--muted)}
+[hidden],#tally{display:none!important}
+@media(max-width:920px){.layout{gap:16px;grid-template-columns:1.17fr 1fr}.sheet,.ticket{padding:23px 20px}.section-head{align-items:flex-start;flex-wrap:wrap}.topResult{gap:6px}.entry{flex-basis:107px}.hero p{font-size:16px}.hero h1{font-size:6.9vw}.bundle{gap:25px}.ticket{position:static}.metrics small{font-size:12px}.metrics div:nth-child(2){padding-left:12px}}
+@media(max-width:720px){.page{width:min(92%,540px)}header{padding:16px 0 14px}.wordmark{font-size:28px;gap:6px}.wordmark svg{width:30px;height:30px}.wordmark span{padding-top:6px}
+nav{gap:12px}nav a{display:none}nav .print{padding:11px 12px;font-size:12px}
+.hero{display:block;padding:32px 0 18px;text-align:center}.kicker{justify-content:center;font-size:10px;letter-spacing:.1em}.kicker:before,.kicker:after{width:16px}
+.hero h1{font-size:clamp(43px,11.7vw,67px);margin:20px 0 11px}.hero p{max-width:380px;margin:auto;font-size:15px}.art{max-width:315px;margin:14px auto 0}
+.layout{display:flex;flex-direction:column;gap:23px}.sheet,.ticket{width:100%}.hero .art{width:86%}.section-head{align-items:center;gap:10px}.sheet h2{font-size:30px}.row{font-size:14px}.amount{font-size:58px}.metrics b{font-size:31px}
+.bundle{display:flex;flex-direction:column;gap:10px;padding:25px 22px 30px}.bundle>svg{width:210px;margin:auto}.bundle h2{font-size:35px}.bundle .body{font-size:15px}footer{align-items:flex-start;flex-direction:column;gap:6px}
+#method{margin-bottom:26px}.controls{gap:11px}.small{font-size:12px}#jump{display:inline-flex}}
+@media(min-width:721px){#jump{display:none}}
+@page{size:A4 portrait;margin:13mm}
+@media print{
+ body{background:white;color:#24161a;font:10pt/1.3 Arial,sans-serif}
+ .page{display:none!important}#tally{display:block!important;break-inside:avoid}#tally h1{font:26pt Georgia,serif;color:#411d2a}
+ #tally h2{font:14pt Georgia,serif;margin-bottom:2mm;margin-top:5mm}#tally p{margin-top:3mm}
+ #tally table{table-layout:fixed;width:100%;border-collapse:collapse}
+ #tally td,#tally th{font:10pt Arial,sans-serif;padding:1.5mm;border:1px solid #8c7a73;text-align:left;overflow-wrap:anywhere}#tally th{font-weight:bold}
+ #tally tbody td{height:8.5mm}#tally .summary td{height:9mm}#tally .fine{font-size:9pt}
+ #tally .rule{height:9mm;border-bottom:1px solid #947d75}#tally .eventname{font-weight:700;overflow-wrap:anywhere}#tally .right{float:right;font-size:10pt;margin-top:3mm}
+}
+</style>
+<link rel="canonical" href="https://xfadedx.github.io/studio-tools/stallbook/"><style>#vote{text-decoration:none;display:inline-flex}#buy-note{font-size:14px}</style></head>
+<body>
+<svg style="display:none" aria-hidden="true"><symbol id="printer" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V3h12v6M6 18H3V9h18v9h-3M6 14h12v7H6zM17 11.5h1"/></g></symbol></svg>
+<div class="page">
+<header><div class="wordmark"><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden="true"><g fill="#661c34"><ellipse cx="20" cy="20" rx="8" ry="20"/><ellipse cx="20" cy="20" rx="8" ry="20" transform="rotate(45 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="20" transform="rotate(90 20 20)"/><ellipse cx="20" cy="20" rx="8" ry="20" transform="rotate(135 20 20)"/></g><path fill="#ffdcaf" d="M20 8 Q20 20 32 20 Q20 20 20 32 Q20 20 8 20 Q20 20 20 8"/></svg><span>Stallbook</span></div>
+<nav aria-label="Page sections"><a href="#calculator">Calculator</a><a href="#method">How it works</a><button class="print" type="button" id="blank"><svg class="ico" aria-hidden="true"><use href="#printer"/></svg>Print blank tally</button></nav></header>
+<main>
+<section class="hero">
+<div><div class="kicker">Free market stall calculator</div>
+<h1>Was that market<br><em>worth it?</em></h1>
+<p>Count every sale, every expense and every hour. Find out what you earned at the fair and whether to book the next one.</p></div>
+<svg class="art" viewBox="0 0 540 365" role="img" aria-label="An illustrated flower and ceramics stall under a striped awning">
+<defs>
+<g id="sprig" stroke="#554631" stroke-width="2" fill="#80905b"><path d="M-2 0Q-8-40 0-70" fill="none"/><path d="M-3-15Q-23-18-28-42Q-10-40-3-15M-3-28Q7-50 23-49Q19-32-3-28M-4-44Q-24-47-20-66Q-5-58-4-44M-1-57Q-1-79 13-84Q15-69-1-57"/></g>
+<g id="bloom"><g fill="currentColor" stroke="#752936" stroke-width="1.4"><ellipse rx="5" ry="14"/><ellipse rx="5" ry="14" transform="rotate(60)"/><ellipse rx="5" ry="14" transform="rotate(120)"/></g><circle r="4" fill="#ecac4f" stroke="#722238" stroke-width="1.4"/></g>
+<g id="star" fill="#bc5034"><path d="M0-15Q1 0 10 0Q1 0 0 15Q-1 0-10 0Q-1 0 0-15"/></g>
+<g id="mug" stroke="#622639" stroke-width="2.1" stroke-linejoin="round"><path d="M25 6Q43 0 40 14Q38 23 26 22L26 17Q34 19 35 12Q36 8 26 11Z" fill="#fff1cf"/><path d="M1 1H29L28 21Q28 27 24 27H7Q2 27 2 22Z" fill="currentColor"/><ellipse cx="15" cy="1" rx="14" ry="2.5" fill="#ecc2a6"/><path d="M5 11Q10 10 14 16Q21 6 26 11" fill="none" stroke="#64213b" stroke-width="1.5"/></g>
+<pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 5L5 0" stroke="#772a36" stroke-width="1.4" opacity=".38"/></pattern>
+<clipPath id="roof"><path d="M142 49Q270 38 398 49L453 112Q270 97 87 112Z"/></clipPath>
+<g id="flap"><path d="M0 0V14C0 37 40 37 40 14V0" stroke="#632337" stroke-width="2.2" fill="currentColor"/></g>
+</defs>
+<ellipse cx="268" cy="333" rx="222" ry="13" fill="#eed7b7"/>
+<circle cx="391" cy="119" r="108" fill="#ffdeb9"/>
+<g stroke="#783348" stroke-linecap="round" stroke-width="1.7" fill="none"><path d="M393 12l3-9M427 16l6-10M458 28l7-7M483 54l12-7M501 85l9-3M510 121l11 1"/></g>
+<use href="#star" x="75" y="51"/><use href="#star" x="46" y="122" transform="scale(.86)"/><use href="#star" x="493" y="175"/>
+<g fill="none" stroke="#592039" stroke-linecap="round" stroke-width="2.4"><path d="M20 180q9-5 15 5q9-8 16-3M55 166q7-3 11 3q5-6 9-4M187 20q10-6 17 3q9-11 19-6"/></g>
+<g stroke="#632337" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+<path fill="#cb895a" d="M111 91h12v240h-12zm307 0h12v240h-12zM134 232h10v98h-10zm261 0h10v98h-10z"/>
+<path d="M122 118Q270 190 418 118" fill="none" stroke-width="1.6"/>
+<path fill="#d59148" d="m153 131 22 8-17 19zm211 8 21-7-4 27z"/><path fill="#a63c39" d="m206 147 24 4-16 20zm100 4 24-4-8 24z"/><path fill="#79885b" d="M256 153h25l-12 22z"/>
+<path fill="#622338" d="M89 107H452L426 134H110Z"/>
+<g clip-path="url(#roof)" stroke="none"><path fill="#fceac2" d="M85 37h370v80H85z"/><path fill="#a7333b" d="M142 48l-61 67h45l45-70zm56-6-36 72h43l23-72zm59-4-9 72h44l-7-72zm58 4 21 72h43l-36-72zm54 3 45 70h46l-65-67z"/></g>
+<path d="M142 49Q270 38 398 49L453 112Q270 97 87 112Z" fill="none"/>
+<g fill="#ffefcd" color="#ffefcd"><use href="#flap" x="90" y="112" color="#a7333b"/><use href="#flap" x="130" y="109"/><use href="#flap" x="170" y="107" color="#a7333b"/><use href="#flap" x="210" y="105"/><use href="#flap" x="250" y="104" color="#a7333b"/><use href="#flap" x="290" y="105"/><use href="#flap" x="330" y="107" color="#a7333b"/><use href="#flap" x="370" y="109"/><use href="#flap" x="410" y="112" color="#a7333b"/></g>
+<path fill="#dc925c" d="M96 229h350v10H96z"/>
+<path d="M105 240h332l4 78q-34 8-66 1q-40-8-78 1q-43 7-81-1q-49-6-71 2q-23 4-44-2z" fill="#e89b77"/>
+<path d="M112 242h317l3 69q-35 7-61 0q-34-7-72 0q-46 6-85 0q-43-5-71 2q-18 3-35-2z" fill="none" stroke="#963f38" stroke-width="1.3"/>
+<path d="M171 241l-8 72m22-71-1 71m178-71 5 69m10-69 12 71" stroke-width="1.2" fill="none"/>
+<path d="M101 240h337v9H102z" fill="url(#hatch)" stroke="none"/>
+<path d="M210 246h122v64H210z" fill="#fcedc5" transform="rotate(-2 271 278)"/>
+<path fill="none" stroke="#60283b" stroke-width="1.8" d="M231 268q9 10 19 1m42-1q13 9 19-3M232 293q30 5 77 0"/>
+<use href="#bloom" color="#be4940" transform="translate(270 277) scale(1.46)"/>
+<path fill="#dfa57a" d="M210 206h77v23h-77zm83 9h54v14h-54z"/>
+<use href="#mug" transform="translate(208 178) scale(.96)" color="#ef9b62"/>
+<use href="#mug" transform="translate(248 180) scale(.9)" color="#fbe3a0"/>
+<use href="#mug" transform="translate(292 187)" color="#eb825f"/>
+<g stroke-width="1.65"><path fill="#ffecbd" d="M331 188l25-5 4 24-25 4z"/><path d="m336 194 14-3m-12 8 8-2" stroke-width="1.3"/></g>
+<path fill="#f8cb7a" d="M150 183h23q-4 16 8 24q8 8 0 21h-39q-8-12 2-21q10-7 6-24z"/>
+<path d="M143 213q18 6 41 0m-41 6q18 6 41 0" stroke-width="1.5" fill="none"/>
+<use href="#sprig" transform="translate(161 185) rotate(-22) scale(.56)"/><use href="#sprig" transform="translate(164 186) rotate(24) scale(.5)"/>
+<use href="#bloom" color="#fff4dd" x="153" y="155"/><use href="#bloom" color="#d95035" x="181" y="165"/>
+<path fill="#83a091" d="M372 179h20l1 15q20 14 4 34h-33q-15-20 6-34z"/>
+<path fill="none" d="M362 204q16 7 39 0" stroke-width="2"/>
+<use href="#sprig" transform="translate(381 182) rotate(12) scale(.48)"/><use href="#bloom" color="#fff4dd" x="377" y="157"/>
+<use href="#mug" x="179" y="201" color="#fff2d6"/>
+<use href="#sprig" transform="translate(77 283) rotate(-30) scale(.92)"/><use href="#sprig" transform="translate(82 284) rotate(11) scale(.96)"/>
+<use href="#sprig" transform="translate(89 284) rotate(41) scale(.68)"/><use href="#bloom" color="#d45f46" x="52" y="231"/><use href="#bloom" color="#f7be50" x="90" y="208"/><use href="#bloom" color="#fff8dd" x="94" y="248"/>
+<path fill="#c65a40" d="M53 277h55l-6 54H60z"/><path fill="#ed9b65" d="M50 273h62v10H50z"/>
+<path fill="#f4bd88" d="M438 245h52l14 85h-9l-11-63h-35l-11 63h-10z"/>
+<path fill="#80443c" d="M426 243h57l-14 90h-8v-11h-36l-3 11h-9z"/>
+<path fill="#fff4dd" d="M431 249h45l-12 64h-43z"/>
+<use href="#bloom" transform="translate(450 271) scale(.95)" color="#e19d62"/>
+<path fill="none" d="M432 293l29 1m-26 7h19M36 333h28m410 0h38m-356 11h24m181-2h32" stroke-width="1.6"/>
+</g>
+</svg></section>
+<div class="layout" id="calculator">
+<section class="sheet" aria-labelledby="numbers">
+<div class="section-head"><h2 id="numbers">Market day</h2><div class="controls"><button class="small" id="example" type="button">Use example</button><button class="small" id="clear" type="button">Clear all</button></div></div>
+<p class="hint" id="mode">Example figures in GBP. Replace them with your own.</p>
+<label class="fieldname">Market name &amp; date<input id="event" type="text" maxlength="70" placeholder="e.g. Riverside Makers Fair, 8 May" autocomplete="off"></label>
+<div id="fields"></div>
+<div class="formnote hint">Enter sales after refunds, before payment fees. Use a consistent tax basis for every amount. Leave unused costs blank. Figures stay on this page and clear when you reload.</div>
+<a class="cta" id="jump" href="#summary" style="margin-top:15px">See the result ↓</a>
+</section>
+<aside class="ticket" id="summary" aria-label="Market results">
+<div class="topResult"><strong id="market">Your market</strong><span class="smallcaps">Day summary</span></div>
+<h2>Take-home before tax</h2><div class="amount" id="net" aria-live="polite">—</div>
+<div class="metrics"><div><small>Per hour worked</small><br hidden><b id="hourly">—</b></div><div><small>Break-even sales</small><br hidden><b id="breakEven">—</b></div></div>
+<div class="line">Sales<b id="gross">—</b></div>
+<div class="line">Stock sold<b id="goods">—</b></div>
+<div class="line">Pitch, travel &amp; other costs<b id="overhead">—</b></div>
+<div class="line">Card charges<b id="processing">—</b></div>
+<div class="line">Paid help<b id="staff">—</b></div>
+<div class="question"><h3>Book it again?</h3><p id="recommend" role="status">Enter your sales, costs and hours to compare this day with your target.</p></div>
+<button type="button" class="print" id="filled"><svg class="ico" aria-hidden="true"><use href="#printer"/></svg>Print my day sheet</button>
+<p class="hint">One A4 page · Includes a handwritten sales log</p>
+</aside></div>
+<details id="method"><summary>How the calculator works</summary>
+<p><strong>Take-home</strong> is cash and card sales less the cost of goods sold, pitch, travel, other costs, paid help and card charges. The card percentage applies to card sales only and is rounded to the penny on the total. Add any fixed processing costs to other costs.</p>
+<p><strong>Hourly earnings</strong> divide that take-home by all your own hours, including making the items sold, travel, packing, setup and selling. Your target wage is a benchmark. It is not deducted twice.</p>
+<p><strong>Break-even sales</strong> cover the pitch, travel, help and other fixed costs at your observed stock cost and card fee per pound sold. We divide fixed costs by the share of sales left after stock and card fees, then round up to the penny. With no sales, we cannot estimate the share. If variable costs consume all sales, more sales at this mix will not cover fixed costs.</p>
+<p><strong>Rebooking</strong> compares your earnings with your hourly target. The required sales estimate assumes unchanged hours, prices, stock mix, card share and fixed costs. Consider quieter days and any extra making time separately. Figures exclude personal tax and wider business costs unless you enter them.</p>
+</details>
+<section class="bundle">
+<svg aria-hidden="true" viewBox="0 0 340 243" fill="none">
+<defs><g id="list"><rect x="0" width="150" height="190" rx="2" fill="currentColor" stroke="#361722" stroke-width="2"/><path d="M12 40H138M12 53H138M12 66H138M12 79H138M12 92H138M12 105H138M12 118H138M12 131H138M12 144H138M12 157H138M12 170H138M12 40V170M25 40V170M138 40V170M102 40V170" stroke="#99685c" stroke-width="1"/></g></defs>
+<g fill="#5a1833" font-family="Georgia,serif" font-size="14">
+<g transform="translate(20 50) rotate(-14)"><use href="#list" color="#f2b492"/><text x="12" y="26">Stock count</text></g>
+<g transform="translate(186 18) rotate(12)"><use href="#list" color="#ffd6a9"/><text x="12" y="26">Packing list</text><path d="M16 46l4 3 3-8m-7 18 4 3 3-8m-7 19 4 3 3-8" stroke="#6d263d" stroke-width="2"/></g>
+<g transform="translate(91 25) rotate(-2)"><use href="#list" color="#fff8e9"/><text x="12" y="26">Market A or B?</text><path d="M74 40v130" stroke="#99685c"/><path d="M100 14a9 9 0 1 0 10 15 7 7 0 1 0-10-15Z" fill="#dd815c"/></g>
+</g></svg>
+<div><div class="over">Stallbook · Suggest a feature</div>
+<h2>Choose your next fair.</h2>
+<p class="body">Would comparing two dates, preparation time and rainy-day sales help you decide where to trade next? Tell us how you choose a fair.</p>
+<div id="buy"><a class="cta" href="https://github.com/xFadedx/studio-tools/issues/2" id="vote">Give feedback on GitHub</a><p id="buy-note">Optional public feedback. Please leave out personal or client information.</p></div>
+</div></section>
+</main>
+<footer><span>Stallbook · A day book for independent makers</span><a href="#calculator">Back to calculator ↑</a></footer></div>
+<section id="tally" aria-label="Printable market day sheet">
+<span class="right">Stallbook &nbsp; / &nbsp; GBP</span><h1>Market day tally</h1>
+<p class="eventname" id="printName"></p>
+<h2>Sales log</h2>
+<table><colgroup><col style="width:13%"><col style="width:41%"><col style="width:11%"><col style="width:17.5%"><col style="width:17.5%"></colgroup>
+<thead><tr><th>Time</th><th>Product / notes</th><th>Qty</th><th>Cash (£)</th><th>Card (£)</th></tr></thead><tbody id="salesLog"></tbody></table>
+<h2>Close of day</h2>
+<table class="summary"><tbody id="printTotals"></tbody></table>
+<p class="fine" id="printVerdict"></p>
+<div class="rule">Notes for next time</div><div class="rule"></div>
+<p class="fine">Take-home = sales − stock sold − pitch − travel − other costs − paid help − card charges. Divide by your own hours for hourly earnings. Figures before personal tax.</p>
+</section>
+<script>
+(() => {
+  const el = id => document.getElementById(id);
+  const money = p => new Intl.NumberFormat('en-GB', {style:'currency',currency:'GBP'}).format(p/100);
+  const table = [
+    ['Sales',[
+      ['cash','Cash sales',140],
+      ['card','Card sales',280],
+      ['fee','Card fee',1.75,'%','Percentage of card sales']
+    ]],
+    ['Costs',[
+      ['stock','Cost of stock sold',120,'£','Materials, bought-in goods and packaging used'],
+      ['pitch','Stall fee',55],
+      ['travel','Travel & parking',18],
+      ['other','Other fixed costs',7],
+      ['help','Paid help',0,'£','Wages paid to other people']
+    ]],
+    ['Your labour',[
+      ['prep','Making & prep',4,'hrs'],
+      ['selling','Selling, setup & travel',7.5,'hrs'],
+      ['target','Target hourly earnings',16,'£','Your own time, before tax']
+    ]]
+  ];
+  const all = table.flatMap(g=>g[1]);
+  for (const [index,[title,fields]] of table.entries()) {
+    const part=document.createElement('fieldset');
+    part.innerHTML='<legend><span class="num">0'+(index+1)+'</span>'+title+'</legend>';
+    for(const [id,label,,unit='£',hint] of fields){
+      const row=document.createElement('div');
+      row.className='row';
+      row.innerHTML='<label for="'+id+'">'+label+(hint?'<small>'+hint+'</small>':'')+'</label>'+
+        '<div class="entry">'+(unit==='£'?'£':'')+'<input id="'+id+'" type="text" inputmode="decimal" placeholder="0" autocomplete="off" maxlength="16">'+(unit==='£'?'':'<span class="unit">'+unit+'</span>')+'</div>';
+      part.append(row);
+    }
+    el('fields').append(part);
+  }
+  const out=['gross','goods','overhead','staff','processing','net','hourly','breakEven'];
+  const fmt = (id,s) => el(id).textContent=s;
+  const divideUp = (a,b) => Number((BigInt(a)+BigInt(b)-1n)/BigInt(b));
+  function update(){
+    const values={}; let error='';
+    for(const [id,label,,unit] of all){
+      const f=el(id),s=f.value.trim();
+      const pattern=/^(?:(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d{0,2})?|\.\d{1,2})$/;
+      const n=Math.round(Number(s.replace(/,/g,''))*100);
+      const max=id==='fee'?100:unit==='hrs'?1000:999999;
+      const bad=(s!==''&&!pattern.test(s))||n>max*100;
+      f.setAttribute('aria-invalid',String(bad));
+      if(bad&&!error)error='Check '+label.toLowerCase()+'. Use 0 to '+max+' with up to two decimal places.';
+      values[id]=n;
+    }
+    fmt('market',el('event').value.trim()||'Your market');
+    el('filled').disabled=!!error;
+    if(error){
+      out.forEach(id=>fmt(id,'—'));fmt('recommend',error);return null;
+    }
+    const {cash,card,stock,fee,pitch,travel,other,help,prep,selling,target}=values;
+    const gross=cash+card,processing=Math.round(card*fee/10000), overhead=pitch+travel+other;
+    const fixed=overhead+help, remaining=gross-stock-processing, net=remaining-fixed;
+    const hours=prep+selling, wage=Math.round(target*hours/100);
+    const margin = remaining>0;
+    // Keep the gross-up exact even when the observed margin is tiny.
+    function threshold(cost){
+      if(!cost)return '£0.00';
+      if(!margin)return '—';
+      const p=divideUp(BigInt(cost)*BigInt(gross),remaining);
+      return p>9999999999?'Over £99m':money(p);
+    }
+    const cost=n=>n?money(-n):money(0);
+    const results={gross:money(gross),goods:cost(stock),overhead:cost(overhead),staff:cost(help),processing:cost(processing),
+      net:money(net),hourly:hours?money(Math.round(net*100/hours)):'—',breakEven:threshold(fixed)};
+    for(const id of out)fmt(id,results[id]);
+    el('net').classList.toggle('long',results.net.length>10);
+    let verdict;
+    if(!gross)verdict='Enter your sales to estimate the break-even point. Without sales there is no margin to project.';
+    else if(!margin)verdict='Reconsider the stall. Stock and card costs use up all your sales. Check prices and costs before booking again.';
+    else if(!hours||!target)verdict='Add your working hours and a target hourly rate to see whether this market paid enough.';
+    else if(net>=wage)verdict=net===wage?'You met your hourly target exactly. Consider whether a quieter day would still work.':'Worth repeating at this pace. You earned '+money(net-wage)+' more than your target for '+hours/100+' hours of work.';
+    else verdict='Reconsider at this price. You fell '+money(wage-net)+' short of your target. Aim for '+threshold(fixed+wage)+' in sales at the same mix and hours.';
+    fmt('recommend',verdict);
+    return {values,results,hours,verdict};
+  }
+  function load(example){
+    el('event').value=example?'Riverside Makers Fair':'';
+    for(const [id,,value] of all)el(id).value=example?value:'';
+    fmt('mode',example?'Example figures in GBP. Replace them with your own.':'Enter your figures in GBP. Blank fields count as zero.');
+    update();
+  }
+  el('example').onclick=()=>load(true);
+  el('clear').onclick=()=>{load(false);el('event').focus()};
+  el('calculator').addEventListener('input',()=>{
+    fmt('mode','Your figures in GBP. Blank fields count as zero.');update();
+  });
+  load(true);
+  el('salesLog').innerHTML='<tr><td></td><td></td><td></td><td></td><td></td></tr>'.repeat(12);
+  let blank=false;
+  function setupPrint(){
+    const state=update();
+    const empty=blank||!state;
+    const v=state?.values??{}, r=state?.results??{};
+    fmt('printName',empty||!el('event').value.trim()?'Event & date  ______________________________________________________________________':el('event').value.trim());
+    const units=id=>empty?'':money(v[id]);
+    const rows=[
+      ['Cash',units('cash'),'Card',units('card')],
+      ['Stock sold',units('stock'),'Stall fee',units('pitch')],
+      ['Travel & parking',units('travel'),'Other costs',units('other')],
+      ['Paid help',units('help'),'Card charges',empty?'':v.fee/100+'% / '+money(-Math.round(v.card*v.fee/10000))],
+      ['Making & prep',empty?'':v.prep/100+' hrs','Stall & travel',empty?'':v.selling/100+' hrs'],
+      ['Sales',r.gross,'Break-even',r.breakEven],
+      ['Take-home',r.net,'Per hour',r.hourly],
+      ['Target per hour',units('target'),'Hours worked',empty?'':state.hours/100+' hrs']
+    ];
+    const cells=el('printTotals');cells.replaceChildren();
+    for(const row of rows){
+      const line=document.createElement('tr');
+      row.forEach((v,i)=>{const td=document.createElement('td');td.textContent=empty&&i%2?'':v;line.append(td)});
+      cells.append(line);
+    }
+    fmt('printVerdict',empty?'Book this market again?    Yes  /  No  /  Maybe':state.verdict);
+  }
+  window.addEventListener('beforeprint',setupPrint);
+  window.addEventListener('afterprint',()=>blank=false);
+  function printSheet(clear){
+    blank=clear;setupPrint();window.print();
+  }
+  el('blank').onclick=()=>printSheet(true);
+  el('filled').onclick=()=>printSheet(false);
+})();
+</script>
+</body></html>
