@@ -1,15 +1,15 @@
 # [Studio Tools](https://xfadedx.github.io/studio-tools/)
 
-Four free browser tools for independent makers, photographers and creative studios.
+The default page opens the free Stallbook calculator. Each app also runs independently at its own address.
 
-- **[Tallyveil](https://xfadedx.github.io/studio-tools/tallyveil/)** — Compare billable time with issued invoices. Check a single agreement or load two CSV files.
-- **[Stallbook](https://xfadedx.github.io/studio-tools/stallbook/)** — See what a stall earned per hour, estimate break-even sales and print a tally sheet.
-- **[Spoolrate](https://xfadedx.github.io/studio-tools/spoolrate/)** — Estimate material, machine time, labour and failed prints. Print a customer quote.
-- **[Proofday](https://xfadedx.github.io/studio-tools/proofday/)** — Arrange a shoot, choose images and check retouch costs before printing a contact sheet.
+- **[Tallyveil](https://tallyveil.netlify.app/)** — Compare billable time with issued invoices. Check a single agreement or load two CSV files.
+- **[Stallbook](https://getstallbook.netlify.app/calculator/)** — See what a stall earned per hour, estimate break-even sales and print a tally sheet.
+- **[Spoolrate](https://spoolrate.netlify.app/)** — Estimate material, machine time, labour and failed prints. Print a customer quote.
+- **[Proofday](https://proofday.netlify.app/)** — Arrange a shoot, choose images and check retouch costs before printing a contact sheet.
 
 ## Privacy and feedback
 
-The tools process photos and calculations in your browser. The site does not receive those files. GitHub hosts the pages. Use the issue tracker for public feedback. Leave out private details, customer data and photos.
+The tools process photos and calculations in your browser. The site does not receive those files. GitHub Pages hosts the copies in this repository. Netlify hosts the standalone apps. Use the issue tracker for public feedback. Leave out private details, customer data and photos.
 
 ## Local use
 
